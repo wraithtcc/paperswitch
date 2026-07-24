@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PaperSwitch</title>
+<style>
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: local('JetBrains Mono');
+}
+
+:root {
+  --bg: #120c0a;
+  --bg-raised: #1a120f;
+  --bg-card: #1f1512;
+  --ember: #ff4d29;
+  --ember-dim: #b8341a;
+  --amber: #ff9f4c;
+  --text: #f4e6df;
+  --text-dim: #9c7f74;
+  --line: #33211b;
+  --mono: 'SF Mono', 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  line-height: 1.6;
+  overflow-x: hidden;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 900px 500px at 15% -10%, rgba(255,77,41,0.16), transparent 60%),
+    radial-gradient(ellipse 700px 500px at 105% 20%, rgba(255,159,76,0.10), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.wrap {
+  position: relative;
+  z-index: 2;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+/* NAV */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(10px);
+  background: rgba(18,12,10,0.75);
+  border-bottom: 1px solid var(--line);
+}
+nav .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  text-decoration: none;
+}
+.brand .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ember);
+  box-shadow: 0 0 12px 2px rgba(255,77,41,0.8);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.82); }
+}
+.navlinks {
+  display: flex;
+  gap: 28px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.navlinks a {
+  color: var(--text-dim);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.navlinks a:hover { color: var(--amber); }
+
+/* HERO */
+.hero {
+  padding: 96px 0 64px;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--amber);
+  border: 1px solid var(--line);
+  background: var(--bg-raised);
+  padding: 5px 12px;
+  border-radius: 100px;
+  margin-bottom: 28px;
+}
+.eyebrow::before { content: '●'; font-size: 8px; }
+
+h1 {
+  font-size: clamp(38px, 7vw, 64px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  color: var(--text);
+}
+h1 .accent {
+  background: linear-gradient(120deg, var(--ember) 10%, var(--amber) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.tagline {
+  margin-top: 22px;
+  font-size: 17px;
+  color: var(--text-dim);
+  max-width: 540px;
+  line-height: 1.7;
+}
+.tagline .k {
+  color: var(--amber);
+}
+
+.cta-row {
+  margin-top: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.btn-primary {
+  background: linear-gradient(120deg, var(--ember), var(--ember-dim));
+  color: #1a0d08;
+  box-shadow: 0 8px 24px -8px rgba(255,77,41,0.55);
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 28px -8px rgba(255,77,41,0.7); }
+.btn-ghost {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--text-dim);
+}
+.btn-ghost:hover { border-color: var(--ember-dim); color: var(--text); }
+
+/* CLONE BOX */
+.clone-box {
+  margin-top: 56px;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  max-width: 620px;
+}
+.clone-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-raised);
+}
+.clone-dots { display: flex; gap: 6px; }
+.clone-dots span {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: #3a2620;
+}
+.clone-label {
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.clone-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 16px;
+  gap: 16px;
+}
+.clone-cmd {
+  font-size: 14px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow-x: auto;
+}
+.clone-cmd .prompt { color: var(--amber); }
+.clone-cmd .cmd { color: #a8d8b0; }
+.clone-cmd .url { color: var(--text-dim); }
+.copy-btn {
+  flex-shrink: 0;
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  color: var(--text-dim);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.copy-btn:hover { border-color: var(--ember); color: var(--amber); }
+.copy-btn.copied { border-color: var(--ember); color: var(--ember); background: rgba(255,77,41,0.08); }
+
+/* SECTIONS */
+section { padding: 72px 0; border-top: 1px solid var(--line); }
+.section-tag {
+  font-size: 12px;
+  color: var(--ember);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+h2 {
+  font-size: clamp(26px, 4vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 40px;
+  max-width: 560px;
+}
+
+/* FEATURE GRID */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.feature {
+  background: var(--bg-card);
+  padding: 28px 24px;
+}
+.feature .icon {
+  width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px;
+  background: rgba(255,77,41,0.12);
+  color: var(--ember);
+  font-size: 16px;
+  margin-bottom: 18px;
+}
+.feature h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+.feature p {
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.65;
+}
+
+/* DEMO PREVIEW */
+.demo-frame {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 48px 24px;
+  display: flex;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.demo-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 420px 260px at 50% 30%, rgba(255,77,41,0.14), transparent 70%);
+}
+.popup-mock {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  background: #1f1512;
+  border: 1px solid #3a221c;
+  border-radius: 10px;
+  box-shadow: 0 30px 80px -20px rgba(0,0,0,0.7);
+  overflow: hidden;
+}
+.popup-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #2a1c17;
+}
+.popup-search .flame { color: var(--ember); font-size: 15px; }
+.popup-search input {
+  flex: 1;
+  color: var(--text);
+  font-size: 14px;
+  opacity: 0.5;
+}
+.popup-count { font-size: 10px; color: var(--text-dim); }
+.popup-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 16px;
+  font-size: 12px;
+}
+.popup-row.active { background: var(--ember-dim); }
+.popup-row.active span { color: #fbe9e3; }
+.popup-row span { color: var(--text-dim); }
+.thumb {
+  width: 22px; height: 22px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.t1 { background: linear-gradient(135deg,#ff4d29,#8a1f0d); }
+.t2 { background: linear-gradient(135deg,#ff9f4c,#c24a1a); }
+.t3 { background: linear-gradient(135deg,#7a2e1a,#2c1410); }
+.popup-footer {
+  padding: 6px 16px;
+  font-size: 9px;
+  color: var(--text-dim);
+  background: #1a120f;
+  border-top: 1px solid #2a1c17;
+}
+
+/* KEYBIND */
+.kb-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 28px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+kbd {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--amber);
+}
+
+/* CONFIG CODE */
+.code-block {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.code-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-raised);
+}
+.code-tab {
+  padding: 11px 18px;
+  font-size: 12px;
+  color: var(--text-dim);
+  border-right: 1px solid var(--line);
+}
+.code-tab.active { color: var(--amber); background: var(--bg-card); }
+pre {
+  padding: 22px 24px;
+  font-size: 13px;
+  overflow-x: auto;
+  color: var(--text);
+}
+.tok-c { color: #6a5148; }
+.tok-s { color: #a8d8b0; }
+.tok-k { color: var(--amber); }
+.tok-v { color: #ffd08a; }
+
+/* PLATFORMS */
+.plat-row {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.plat-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.plat-chip strong { color: var(--text); font-weight: 600; }
+
+/* FOOTER */
+footer {
+  border-top: 1px solid var(--line);
+  padding: 40px 0 56px;
+}
+.footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.footer-links {
+  display: flex;
+  gap: 22px;
+  font-size: 13px;
+}
+.footer-links a { color: var(--text-dim); text-decoration: none; }
+.footer-links a:hover { color: var(--amber); }
+
+@media (max-width: 720px) {
+  .grid { grid-template-columns: 1fr; }
+  .clone-body { flex-direction: column; align-items: stretch; }
+  .clone-cmd { font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<nav>
+  <div class="wrap">
+    <a href="#" class="brand"><span class="dot"></span>paperswitch</a>
+    <div class="navlinks">
+      <a href="#features">features</a>
+      <a href="#preview">preview</a>
+      <a href="#config">config</a>
+      <a href="#install">install</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">for windows &amp; linux</div>
+    <h1>Switch wallpapers<br>like you'd <span class="accent">summon a tool.</span></h1>
+    <p class="tagline">
+      A borderless, Spotlight-style popup that lives on a global hotkey.
+      Press <span class="k">ctrl+alt+w</span>, type to filter, hit enter — done.
+      No taskbar clutter, no window you have to close.
+    </p>
+
+    <div class="cta-row">
+      <a href="#install" class="btn btn-primary">Get PaperSwitch →</a>
+      <a href="https://github.com/wraithtcc/paperswitch" class="btn btn-ghost">View on GitHub</a>
+    </div>
+
+    <div class="clone-box" id="install">
+      <div class="clone-header">
+        <div class="clone-dots"><span></span><span></span><span></span></div>
+        <div class="clone-label">terminal</div>
+      </div>
+      <div class="clone-body">
+        <div class="clone-cmd">
+          <span class="prompt">$</span> <span class="cmd">git clone</span> <span class="url">https://github.com/wraithtcc/paperswitch.git</span>
+        </div>
+        <button class="copy-btn" onclick="copyCmd(this)">
+          <span class="copy-icon">⧉</span><span class="copy-text">copy</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="section-tag">why</div>
+    <h2>Built to disappear until you need it.</h2>
+    <div class="grid">
+      <div class="feature">
+        <div class="icon">⌘</div>
+        <h3>Global hotkey</h3>
+        <p>Bound to one keybind, configurable in a single file. Default is ctrl+alt+w.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">◐</div>
+        <h3>Click away, don't lose it</h3>
+        <p>The popup withdraws instead of closing. The hotkey always brings it right back.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">◈</div>
+        <h3>Cross-platform backend</h3>
+        <p>Native wallpaper APIs for Windows, and GNOME / KDE / XFCE / feh support on Linux.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">▤</div>
+        <h3>Fuzzy filename search</h3>
+        <p>Type a few letters, arrow through matches, press enter to apply.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">▣</div>
+        <h3>Your own folder</h3>
+        <p>Drop images into wallpapers/. PaperSwitch never touches anything else on disk.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">◆</div>
+        <h3>Zero chrome</h3>
+        <p>No title bar, no border, no taskbar entry. Just the list and what you typed.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="preview">
+    <div class="section-tag">preview</div>
+    <h2>This is the whole interface.</h2>
+    <div class="demo-frame">
+      <div class="popup-mock">
+        <div class="popup-search">
+          <span class="flame">🔥</span>
+          <input type="text" value="dune" readonly>
+          <span class="popup-count">2 found</span>
+        </div>
+        <div class="popup-row active"><span class="thumb t1"></span><span>dune_ember.jpg</span></div>
+        <div class="popup-row"><span class="thumb t2"></span><span>dune_amber_dusk.png</span></div>
+        <div class="popup-footer">↑↓ navigate &nbsp;·&nbsp; ⏎ apply &nbsp;·&nbsp; esc hide &nbsp;·&nbsp; hotkey: ctrl+alt+w</div>
+      </div>
+    </div>
+    <div class="kb-row">
+      Toggle it from anywhere with <kbd>ctrl</kbd> + <kbd>alt</kbd> + <kbd>w</kbd>
+    </div>
+  </section>
+
+  <section id="config">
+    <div class="section-tag">configuration</div>
+    <h2>One file. No settings menu.</h2>
+    <div class="code-block">
+      <div class="code-tabs">
+        <div class="code-tab active">config.py</div>
+      </div>
+      <pre><span class="tok-k">KEYBIND</span> = <span class="tok-s">"ctrl+alt+w"</span>
+<span class="tok-k">WALLPAPER_DIR</span> = <span class="tok-s">"wallpapers"</span>
+<span class="tok-k">MODE</span> = <span class="tok-s">"sequential"</span>
+
+<span class="tok-k">THEME</span> = {
+    <span class="tok-s">"accent"</span>: <span class="tok-v">"#ff4d29"</span>,
+    <span class="tok-s">"accent_light"</span>: <span class="tok-v">"#ff8a4c"</span>,
+    <span class="tok-s">"bg"</span>: <span class="tok-v">"#1a1210"</span>,
+}</pre>
+    </div>
+
+    <div class="plat-row" style="margin-top:32px;">
+      <div class="plat-chip"><strong>Windows</strong>&nbsp;10 / 11</div>
+      <div class="plat-chip"><strong>Linux</strong>&nbsp;GNOME · KDE · XFCE · i3 / bspwm</div>
+      <div class="plat-chip"><strong>Python</strong>&nbsp;3.9+</div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-row">
+      <div class="footer-brand"><span class="dot" style="width:7px;height:7px;border-radius:50%;background:var(--ember);"></span>paperswitch</div>
+      <div class="footer-links">
+        <a href="https://github.com/wraithtcc/paperswitch">github</a>
+        <a href="#install">install</a>
+        <a href="#config">config</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+function copyCmd(btn) {
+  const text = "git clone https://github.com/wraithtcc/paperswitch.git";
+  navigator.clipboard.writeText(text).then(() => {
+    btn.classList.add('copied');
+    btn.querySelector('.copy-text').textContent = 'copied';
+    btn.querySelector('.copy-icon').textContent = '✓';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.querySelector('.copy-text').textContent = 'copy';
+      btn.querySelector('.copy-icon').textContent = '⧉';
+    }, 1800);
+  });
+}
+</script>
+
+</body>
+</html>
